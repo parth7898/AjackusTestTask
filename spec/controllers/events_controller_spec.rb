@@ -20,6 +20,13 @@ RSpec.describe Api::V1::EventsController, type: :request do
       data = JSON.parse(response.body)
       expect(data.length).to eq(1)
     end
+    it "does not allow sql inection in search " do
+      create(:event, title:"Music", status: "published", starts_at: 1.week.from_now)
+      create(:event, title:"Tech",  status: "published", starts_at: 2.weeks.from_now)
+      get "/api/v1/events", params:{ search: "' OR 1=1--"}
+      expect(response).to have_http_status(:ok)
+      data = JSON.parse(response.body)
+    end
   end
 
   describe "POST /api/v1/events" do

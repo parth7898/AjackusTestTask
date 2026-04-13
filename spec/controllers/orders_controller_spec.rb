@@ -14,6 +14,7 @@ RSpec.describe Api::V1::OrdersController, type: :request do
   describe "GET /api/v1/orders" do
     it "returns orders" do
       create(:order, user: attendee, event: event)
+      create(:order, user: organizer, event: event)
 
       get "/api/v1/orders", headers: auth_headers(attendee)
 
@@ -21,6 +22,14 @@ RSpec.describe Api::V1::OrdersController, type: :request do
       data = JSON.parse(response.body)
       expect(data.length).to be >= 1
     end
+
+    it "does not allow acess to onother user order" do
+       other_user = create(:user)
+       other_order = create(:order, user: other_user, event:event) 
+       get "/api/v1/orders#{other_order.id}", headers: auth_headers(attendee)
+       expect(response).to have_http_status(:not_found)
+    end
+
   end
 
   describe "GET /api/v1/orders/:id" do
